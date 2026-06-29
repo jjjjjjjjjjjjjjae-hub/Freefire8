@@ -1,0 +1,46 @@
+name: Free Fire Offset Dumper
+
+on:
+  push:
+    paths:
+      - 'input.zip'
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Download Il2CppDumper
+        run: |
+          mkdir dumper
+          cd dumper
+          curl -s https://api.github.com/repos/Perfare/Il2CppDumper/releases/latest \
+          | grep "browser_download_url.*zip" \
+          | cut -d : -f 2,3 \
+          | tr -d \" \
+          | wget -qi -
+          unzip *.zip
+          cd ..
+
+      - name: Unzip input.zip
+        run: unzip input.zip
+
+      - name: Run Il2CppDumper
+        run: |
+          mkdir output
+          dotnet dumper/Il2CppDumper.dll input/libil2cpp.so input/global-metadata.dat output/
+
+      - name: Upload Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeFire-8-Offsets
+          path: output/
