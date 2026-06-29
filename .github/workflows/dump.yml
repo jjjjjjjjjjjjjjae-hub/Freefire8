@@ -25,6 +25,8 @@ jobs:
           cd dumper
           curl -s https://api.github.com/repos/Perfare/Il2CppDumper/releases/latest \
           | grep "browser_download_url.*zip" \
+          | grep -v "-win-" \
+          | head -n 1 \
           | cut -d : -f 2,3 \
           | tr -d \" \
           | wget -qi -
